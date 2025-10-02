@@ -74,9 +74,19 @@ export function useGenericFilters(data, filterConfigs) {
     })
 
     // Apply search filter
-    if (searchQuery.value && filterConfigs.some(c => c.searchable)) {
+    if (searchQuery.value) {
       const query = searchQuery.value.toLowerCase()
       filtered = filtered.filter(item => {
+        // Search in common fields first
+        const commonFields = ['name', 'identifier', 'title', 'description', 'comment']
+        const hasCommonMatch = commonFields.some(field => {
+          const value = item[field]
+          return value && value.toString().toLowerCase().includes(query)
+        })
+        
+        if (hasCommonMatch) return true
+        
+        // Also search in configured searchable fields
         return filterConfigs.some(config => {
           if (!config.searchable) return false
           const value = config.getValue ? config.getValue(item) : item[config.field]
